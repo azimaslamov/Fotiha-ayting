@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Tasbex - Fotiha Surasi</title>
+
+    <!-- PWA -->
+    <meta name="theme-color" content="#0f2027">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Fotiha">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="fotiha.png">
+    <link rel="apple-touch-icon" href="fotiha.png">
+
+    <style>
+        /* Umumiy sozlamalar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            background: #0f2027;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            background-attachment: fixed;
+            color: #ffffff;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        button {
+            touch-action: manipulation;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            padding-top: calc(20px + env(safe-area-inset-top));
+            padding-bottom: calc(14px + env(safe-area-inset-bottom));
+        }
+
+        header {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 15px;
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .toggle-btn:active {
+            transform: scale(0.95);
+        }
+
+        .text-section {
+            flex: 6;
+            min-height: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s ease;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        #suraText {
+            font-size: 19px;
+            line-height: 1.6;
+            text-align: center;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+            margin: auto;
+        }
+
+        .counter-section {
+            flex: 4;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .clicker {
+            width: 85%;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 35px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            outline: none;
+            transition: all 0.1s ease;
+            box-shadow:
+                6px 6px 16px rgba(0, 0, 0, 0.4),
+                -6px -6px 16px rgba(255, 255, 255, 0.05);
+        }
+
+        .clicker:active {
+            transform: scale(0.96);
+            box-shadow:
+                inset 6px 6px 16px rgba(0, 0, 0, 0.4),
+                inset -6px -6px 16px rgba(255, 255, 255, 0.05);
+        }
+
+        #counterValue {
+            font-size: 55px;
+            font-weight: bold;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .click-label {
+            font-size: 14px;
+            opacity: 0.6;
+            margin-top: -5px;
+        }
+
+        /* Xavfsiz reset: asosiy tugmadan uzoqda, sahifaning eng pastida */
+        .reset-zone {
+            flex: none;
+            margin-top: 28px;
+            text-align: center;
+        }
+
+        .reset-btn {
+            font-size: 12px;
+            padding: 10px 16px;
+            min-height: 40px;
+            border-radius: 15px;
+            background: transparent;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            color: white;
+            opacity: 0.55;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn[data-stage="1"] {
+            color: #f5a524;
+            border-color: #f5a524;
+            background: rgba(245, 165, 36, 0.14);
+            opacity: 1;
+        }
+
+        .reset-btn[data-stage="2"] {
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+            background: rgba(255, 93, 93, 0.16);
+            opacity: 1;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <button id="langToggle" class="toggle-btn">🔄 O'zbekcha</button>
+        </header>
+
+        <main class="text-section" id="textCard">
+            <p id="suraText">Bismillahir Rohmanir Rohim. Alhamdu lillahi Robbil 'alamin. Ar-Rohmanir Rohim. Maliki yavmiddin. Iyyaka na'budu va iyyaka nasta'in. Ihdinas sirotol mustaqim. Sirotol lazina an'amta 'alayhim, g‘oyril mag‘zubi 'alayhim valazzollin.</p>
+        </main>
+
+        <section class="counter-section">
+            <div id="clickerBtn" class="clicker" role="button" tabindex="0" aria-label="Sanash">
+                <span id="counterValue">0</span>
+                <span class="click-label">Bosing</span>
+            </div>
+        </section>
+
+        <footer class="reset-zone">
+            <button id="resetBtn" class="reset-btn" data-stage="0">0 ga tushirish</button>
+        </footer>
+    </div>
+
+    <script>
+        const textTranslit = "Bismillahir Rohmanir Rohim. Alhamdu lillahi Robbil 'alamin. Ar-Rohmanir Rohim. Maliki yavmiddin. Iyyaka na'budu va iyyaka nasta'in. Ihdinas sirotol mustaqim. Sirotol lazina an'amta 'alayhim, g‘oyril mag‘zubi 'alayhim valazzollin.";
+        const textUzbek = "Mehribon va rahmli Alloh nomi bilan boshlayman. Hamd butun olamlar Rabbi Allohgadir. U mehribon va rahmlidir. Qiyomat kunining egasidir. Faqat Sengagina ibodat qilamiz va faqat Sendangina yordam so‘raymiz. Bizni to‘g‘ri yo‘lga boshla. O‘zing ne’mat berganlarning yo‘liga boshla, g‘azabga uchraganlarning va adashganlarning yo‘liga emas.";
+
+        const KEY_COUNT = 'tasbex_count';
+        const KEY_LANG = 'tasbex_lang';
+
+        function lsGet(key) {
+            try { return localStorage.getItem(key); } catch (e) { return null; }
+        }
+
+        function lsSet(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+
+        // MA'LUMOTNI XOTIRADAN OLISH (eski 'tasbex_count' kaliti saqlanadi)
+        let count = parseInt(lsGet(KEY_COUNT), 10);
+        if (!isFinite(count) || count < 0) count = 0;
+
+        let isUzbek = lsGet(KEY_LANG) === 'uz';
+
+        const suraText = document.getElementById('suraText');
+        const textCard = document.getElementById('textCard');
+        const langToggle = document.getElementById('langToggle');
+        const clickerBtn = document.getElementById('clickerBtn');
+        const counterValue = document.getElementById('counterValue');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function renderLang() {
+            suraText.textContent = isUzbek ? textUzbek : textTranslit;
+            langToggle.textContent = isUzbek ? "🔄 O'qilishi" : "🔄 O'zbekcha";
+        }
+
+        // Boshlang'ich qiymatlarni ekranga chiqarish
+        counterValue.textContent = count;
+        renderLang();
+
+        // Tilni o'zgartirish (tanlov eslab qolinadi)
+        langToggle.addEventListener('click', () => {
+            isUzbek = !isUzbek;
+            lsSet(KEY_LANG, isUzbek ? 'uz' : 'translit');
+            textCard.style.opacity = 0;
+            setTimeout(() => {
+                renderLang();
+                textCard.style.opacity = 1;
+            }, 200);
+        });
+
+        // Sanash va xotiraga yozish
+        function increment() {
+            count++;
+            counterValue.textContent = count;
+            lsSet(KEY_COUNT, count);
+
+            if (navigator.vibrate) {
+                try { navigator.vibrate(45); } catch (e) {}
+            }
+        }
+
+        clickerBtn.addEventListener('click', increment);
+
+        clickerBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                increment();
+            }
+        });
+
+        /* XAVFSIZ RESET (2 marta tasdiqlash)
+           0 -> "0 ga tushirish"
+           1 -> "Rostdan ham 0 ga tushirilsinmi?"        (sariq)
+           2 -> "Aniq 0 ga tushirilsinmi? (Tasdiqlash)"  (qizil)
+           Keyingi bosish hisobni 0 ga tushiradi.
+           4 soniya ichida bosilmasa avvalgi holatga qaytadi. */
+        const RESET_TEXTS = [
+            "0 ga tushirish",
+            "Rostdan ham 0 ga tushirilsinmi?",
+            "Aniq 0 ga tushirilsinmi? (Tasdiqlash)"
+        ];
+
+        let resetStage = 0;
+        let resetTimer = null;
+        let resetLock = 0;
+
+        function setResetStage(stage) {
+            resetStage = stage;
+            resetBtn.textContent = RESET_TEXTS[stage];
+            resetBtn.dataset.stage = stage;
+
+            clearTimeout(resetTimer);
+
+            if (stage > 0) {
+                resetTimer = setTimeout(() => setResetStage(0), 4000);
+            }
+        }
+
+        resetBtn.addEventListener('click', () => {
+            // tasodifiy ketma-ket tegib ketishdan himoya
+            const now = Date.now();
+            if (now - resetLock < 500) return;
+            resetLock = now;
+
+            if (resetStage === 0) {
+                setResetStage(1);
+            } else if (resetStage === 1) {
+                setResetStage(2);
+            } else {
+                count = 0;
+                counterValue.textContent = count;
+                lsSet(KEY_COUNT, 0);
+                setResetStage(0);
+            }
+        });
+
+        // Service Worker (oflayn rejim)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch((err) => {
+                    console.warn('Service Worker ro‘yxatdan o‘tmadi:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
